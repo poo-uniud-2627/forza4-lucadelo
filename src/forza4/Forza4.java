@@ -1,7 +1,11 @@
 // Forza 4 — Programmazione Orientata agli Oggetti e Laboratorio, Udine, a.a. 2026-27
 package forza4;
 
+import java.util.List;
+import java.util.ArrayList;
+
 import griglia.Griglia;
+import tris.Spettatore;
 
 /**
  * Una partita di Forza 4.
@@ -47,6 +51,7 @@ public class Forza4 {
     private Griglia<Disco> griglia;
     private Disco turno;
     private Disco vincitore;
+    private List<SpettatoreForza4> spettatori = new ArrayList<>();
 
     /**
      * Una partita nuova.
@@ -56,6 +61,15 @@ public class Forza4 {
         griglia = new Griglia<>(RIGHE, COLONNE);
         turno = Disco.ROSSO;
         vincitore = null;
+    }
+
+    /**
+     * Da adesso lo spettatore è avvisato dopo ogni mossa valida, dopo quelli aggiunti prima.
+     * Aggiunto due volte, è avvisato due volte. Se spettatore è null lancia IllegalArgumentException.
+     */
+    public void aggiungiSpettatore(SpettatoreForza4 spettatore) {
+        if (spettatore == null) throw new IllegalArgumentException("spettatore null");
+        spettatori.add(spettatore);
     }
 
     /**
@@ -125,13 +139,15 @@ public class Forza4 {
         }
         
         griglia.metti(riga, colonna, turno);
+        for(SpettatoreForza4 s : spettatori)
+            s.discoGiocato(turno, riga, colonna);
 
         if (quattroInFila(riga, colonna)) {
             vincitore = turno;
         } else if (!isGrigliaPiena()) {
             turno = turno.altro();
         }
-
+             
         return riga;
     }
 
